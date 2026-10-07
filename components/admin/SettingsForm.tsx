@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
 import { ImageUpload } from "./ImageUpload";
 import { saveSettings } from "@/app/actions/settings";
 import { sendTestKakaoNotification } from "@/app/actions/kakao";
@@ -14,27 +13,25 @@ const S = {
   grid2: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" } as React.CSSProperties,
 };
 
-type Props = { settings: Record<string, string> };
+type Props = { settings: Record<string, string>; flashParam?: string };
 
-export function SettingsForm({ settings }: Props) {
+export function SettingsForm({ settings, flashParam = "" }: Props) {
   const g = (key: string) => settings[key] ?? "";
   const [kakaoKey, setKakaoKey] = useState(g("kakao_rest_api_key"));
   const [testMsg, setTestMsg] = useState("");
   const [savedMsg, setSavedMsg] = useState("");
-  const params = useSearchParams();
 
   const isConnected = !!g("kakao_access_token");
 
   useEffect(() => {
-    if (params.get("saved") === "1") setSavedMsg("✅ 저장 완료!");
-    if (params.get("kakao") === "success") setSavedMsg("✅ 카카오 연동 완료!");
-    if (params.get("kakao") === "denied") setSavedMsg("❌ 카카오 로그인이 거부됐습니다.");
-    const kakaoParam = params.get("kakao");
-    if (kakaoParam && kakaoParam !== "success" && kakaoParam !== "denied") setSavedMsg(`❌ 카카오 에러: ${kakaoParam}`);
-    const t = setTimeout(() => setSavedMsg(""), 4000);
+    if (!flashParam) return;
+    if (flashParam === "saved") setSavedMsg("✅ 저장 완료!");
+    else if (flashParam === "success") setSavedMsg("✅ 카카오 연동 완료!");
+    else if (flashParam === "denied") setSavedMsg("❌ 카카오 로그인이 거부됐습니다.");
+    else setSavedMsg(`❌ 카카오 에러: ${flashParam}`);
+    const t = setTimeout(() => setSavedMsg(""), 6000);
     return () => clearTimeout(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [flashParam]);
 
   async function handleTest() {
     setTestMsg("전송 중...");
