@@ -37,10 +37,9 @@ export async function GET(request: NextRequest) {
 
     const data = await res.json();
     if (!data.access_token) {
-      console.error("[Kakao callback] token error:", data, "client_id used:", restApiKey?.slice(0,8));
+      console.error("[Kakao callback] token error:", data);
       const errCode = data.error_code ?? data.error ?? "tokenerror";
-      const detail = encodeURIComponent(`${errCode}|key:${restApiKey?.slice(0,8)}|secret:${secretRow?.value ? secretRow.value.slice(0,4) : "none"}`);
-      return NextResponse.redirect(new URL(`/admin/settings?kakao=${detail}`, origin));
+      return NextResponse.redirect(new URL(`/admin/settings?kakao=${encodeURIComponent(errCode)}`, origin));
     }
 
     await prisma.siteSetting.upsert({
