@@ -12,7 +12,7 @@ export async function saveSettings(fd: FormData): Promise<void> {
     const entries = Array.from(fd.entries()) as [string, string][];
 
     const ops = entries
-      .filter(([key]) => key !== "")
+      .filter(([key]) => key !== "" && !key.startsWith("$"))
       .map(([key, value]) =>
         prisma.siteSetting.upsert({
           where: { key },
