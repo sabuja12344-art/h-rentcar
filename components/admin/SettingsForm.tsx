@@ -52,7 +52,8 @@ export function SettingsForm({ settings, flashParam = "" }: Props) {
       `?client_id=${key}` +
       `&redirect_uri=${encodeURIComponent(redirectUri)}` +
       `&response_type=code` +
-      `&scope=talk_message`;
+      `&scope=talk_message` +
+      `&prompt=login`;
     location.href = url;
   }
 
