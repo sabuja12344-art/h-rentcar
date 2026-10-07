@@ -167,7 +167,20 @@ export function SettingsForm({ settings }: Props) {
             style={S.inp}
           />
           <p style={{ fontSize: "11px", color: "#94a3b8", marginTop: "4px" }}>
-            developers.kakao.com → 내 애플리케이션 → 앱 키 → REST API 키
+            developers.kakao.com → 내 애플리케이션 → 플랫폼 키 → REST API 키
+          </p>
+        </div>
+        <div style={{ marginTop: "16px" }}>
+          <label style={S.lbl}>카카오 Client Secret (보안 탭에서 ON인 경우 필수)</label>
+          <input
+            name="kakao_client_secret"
+            type="text"
+            placeholder="예: IycleZjEbb9JlvCzO51UDFkBSVYYbwUZ"
+            defaultValue={g("kakao_client_secret")}
+            style={S.inp}
+          />
+          <p style={{ fontSize: "11px", color: "#94a3b8", marginTop: "4px" }}>
+            카카오 로그인 → 보안 → 클라이언트 시크릿 코드 (활성화 ON인 경우만 입력)
           </p>
         </div>
 
