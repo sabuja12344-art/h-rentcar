@@ -29,6 +29,8 @@ export function SettingsForm({ settings }: Props) {
     if (params.get("saved") === "1") setSavedMsg("✅ 저장 완료!");
     if (params.get("kakao") === "success") setSavedMsg("✅ 카카오 연동 완료!");
     if (params.get("kakao") === "denied") setSavedMsg("❌ 카카오 로그인이 거부됐습니다.");
+    const kakaoParam = params.get("kakao");
+    if (kakaoParam && kakaoParam !== "success" && kakaoParam !== "denied") setSavedMsg(`❌ 카카오 에러: ${kakaoParam}`);
     const t = setTimeout(() => setSavedMsg(""), 4000);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps

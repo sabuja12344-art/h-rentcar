@@ -38,7 +38,8 @@ export async function GET(request: NextRequest) {
     const data = await res.json();
     if (!data.access_token) {
       console.error("[Kakao callback] token error:", data);
-      return fail("tokenerror");
+      const code = data.error_code ?? data.error ?? "tokenerror";
+      return NextResponse.redirect(new URL(`/admin/settings?kakao=${encodeURIComponent(code)}`, origin));
     }
 
     await prisma.siteSetting.upsert({
