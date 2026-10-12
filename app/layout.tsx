@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SiteShell } from "@/components/layout/SiteShell";
+import { SideQuickForm } from "@/components/layout/SideQuickForm";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingButtons } from "@/components/layout/FloatingButtons";
 import { FooterSlot } from "@/components/layout/FooterSlot";
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-bg-deep text-ink">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell sidePanel={<SideQuickForm />}>{children}</SiteShell>
         <FooterSlot>
           <Footer />
           <FloatingButtons />

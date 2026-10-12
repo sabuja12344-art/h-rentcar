@@ -3,11 +3,10 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Header } from "./Header";
-import { SideQuickForm } from "./SideQuickForm";
 import { siteConfig } from "@/config/site";
 import { NaverConvLink } from "@/components/NaverConvLink";
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({ children, sidePanel }: { children: React.ReactNode; sidePanel?: React.ReactNode }) {
   const pathname = usePathname();
 
   if (pathname?.startsWith("/admin")) {
@@ -18,7 +17,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <>
       <Header />
       <main className="flex-1">{children}</main>
-      <SideQuickForm />
+      {sidePanel}
 
       {/* 모바일 하단 바 */}
       <nav
