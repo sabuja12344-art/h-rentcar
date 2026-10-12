@@ -228,11 +228,11 @@ export default async function FleetDetailPage({
               </div>
             )}
 
-            {/* CTA 버튼 — 높이 52px+, 16px 굵게 */}
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            {/* CTA 버튼 */}
+            <div className="mt-8">
               <NaverConvLink
                 href={`tel:${siteConfig.phone}`}
-                className="flex-1 inline-flex items-center justify-center gap-2 font-black text-white transition-all duration-200 hover:brightness-110 hover:-translate-y-px"
+                className="w-full inline-flex items-center justify-center gap-2 font-black text-white transition-all duration-200 hover:brightness-110 hover:-translate-y-px"
                 style={{
                   padding: "18px 24px",
                   borderRadius: "14px",
@@ -247,19 +247,6 @@ export default async function FleetDetailPage({
                 </svg>
                 전화 상담
               </NaverConvLink>
-              <Link
-                href="/#consult"
-                className="flex-1 inline-flex items-center justify-center gap-2 font-bold text-blue bg-white transition-all duration-200 hover:bg-blue hover:text-white"
-                style={{
-                  padding: "18px 24px",
-                  borderRadius: "14px",
-                  fontSize: "17px",
-                  border: "2px solid var(--color-blue)",
-                  textDecoration: "none",
-                }}
-              >
-                온라인 상담 신청
-              </Link>
             </div>
           </div>
         </div>
