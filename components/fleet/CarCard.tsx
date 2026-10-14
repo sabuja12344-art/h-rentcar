@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Car } from "@prisma/client";
 import { siteConfig } from "@/config/site";
+import { NaverConvLink } from "@/components/NaverConvLink";
 
 /* weeklyPrice 필드는 schema에 추가됐으나 prisma generate 전이라 확장 타입 사용 */
 type CarWithWeekly = Car & { weeklyPrice?: number | null };
@@ -169,13 +170,13 @@ export function CarCard({ car }: { car: Car }) {
         {/* 3단 가격 */}
         <MobilePriceRow car={c} />
         {/* 예약하기 */}
-        <a
+        <NaverConvLink
           href={`tel:${siteConfig.sms}`}
           onClick={e => e.stopPropagation()}
           style={{ marginTop: "8px", padding: "5px 10px", borderRadius: "7px", background: "var(--color-blue)", color: "#fff", fontSize: "11px", fontWeight: 700, textAlign: "center", alignSelf: "flex-start", textDecoration: "none" }}
         >
           예약하기
-        </a>
+        </NaverConvLink>
       </Link>
 
       {/* ── 모바일: 오른쪽 이미지 패널 ── */}
@@ -236,14 +237,14 @@ export function CarCard({ car }: { car: Car }) {
         {/* 3단 가격 + 예약하기 */}
         <div style={{ marginTop: "14px", paddingTop: "14px", borderTop: "1px solid var(--line)" }}>
           <PriceGrid car={c} />
-          <a
+          <NaverConvLink
             href={`tel:${siteConfig.sms}`}
             style={{ display: "block", width: "100%", padding: "10px 0", borderRadius: "10px", background: "var(--color-blue)", color: "#fff", fontSize: "14px", fontWeight: 700, textAlign: "center", textDecoration: "none", transition: "background .15s" }}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--color-blue-dark)"; }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "var(--color-blue)"; }}
           >
             예약하기
-          </a>
+          </NaverConvLink>
         </div>
       </div>
     </div>
