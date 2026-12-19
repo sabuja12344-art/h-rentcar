@@ -11,13 +11,13 @@ type InquiryEmailData = {
   returnTime?: string;
 };
 
-export async function sendInquiryEmail(data: InquiryEmailData) {
+export async function sendInquiryEmail(data: InquiryEmailData): Promise<boolean> {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
   const to = process.env.EMAIL_TO;
 
-  if (!host || !user || !pass || !to) return;
+  if (!host || !user || !pass || !to) return false;
 
   const transporter = nodemailer.createTransport({
     host,
@@ -48,4 +48,5 @@ export async function sendInquiryEmail(data: InquiryEmailData) {
       `문의 내용:\n${data.message || "없음"}`,
     ].join("\n"),
   });
+  return true;
 }

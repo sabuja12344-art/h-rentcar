@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { Car } from "@prisma/client";
+import { carImage } from "@/lib/carImage";
 
 /* weeklyPrice 필드는 schema에 추가됐으나 prisma generate 전이라 확장 타입 사용 */
 type CarWithWeekly = Car & { weeklyPrice?: number | null };
@@ -179,9 +180,9 @@ export function CarCard({ car }: { car: Car }) {
         className="car-card-mob-img"
         style={{ width: "145px", flexShrink: 0, background: "linear-gradient(135deg,#eef2fa,#e0e9f5)", display: "grid", placeItems: "center", padding: "10px", textDecoration: "none" }}
       >
-        {c.thumbnail ? (
+        {carImage(c) ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.thumbnail} alt={c.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <img src={carImage(c)!} alt={c.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
         ) : (
           <CarIllustration category={c.category} />
         )}
@@ -196,9 +197,9 @@ export function CarCard({ car }: { car: Car }) {
         {c.label && <div style={{ position: "absolute", top: "12px", left: "12px", zIndex: 3 }}><BadgeEl label={c.label} /></div>}
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "44%", background: "linear-gradient(120deg,#2f6be6 0%,#4f86f0 100%)", clipPath: "polygon(0 42%,100% 0,100% 100%,0 100%)", opacity: 0.14 }} />
         <div className="transition-transform duration-300 group-hover:scale-[1.05]" style={{ position: "relative", zIndex: 1, width: "100%", height: "100%", display: "grid", placeItems: "center", padding: "14px 18px" }}>
-          {c.thumbnail ? (
+          {carImage(c) ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.thumbnail} alt={c.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+            <img src={carImage(c)!} alt={c.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           ) : (
             <CarIllustration category={c.category} />
           )}

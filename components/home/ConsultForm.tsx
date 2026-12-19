@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
+import { InquiryFallback } from "@/components/InquiryFallback";
 import { submitInquiry, type InquiryState } from "@/app/actions/submitInquiry";
 
 function naverConvert() {
@@ -89,6 +90,7 @@ export function ConsultForm() {
       {state.error && (
         <div className="mb-4 px-4 py-3 rounded-[10px] bg-red-500/10 border border-red-500/30 text-red-400 text-[13px]">
           {state.error}
+          {state.fallback && <InquiryFallback phone={state.fallback.phone} smsBody={state.fallback.smsBody} />}
         </div>
       )}
       <form action={action} className="space-y-[16px]">

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
+import { InquiryFallback } from "@/components/InquiryFallback";
 import { submitSideInquiry, type SideInquiryState } from "@/app/actions/submitSideInquiry";
 
 const inputStyle: React.CSSProperties = {
@@ -113,6 +114,7 @@ export function SideQuickForm() {
             {state.error && (
               <div style={{ padding: "8px 10px", borderRadius: "7px", background: "rgba(229,72,77,.08)", border: "1px solid rgba(229,72,77,.3)", fontSize: "11.5px", color: "var(--color-red)" }}>
                 {state.error}
+                {state.fallback && <InquiryFallback phone={state.fallback.phone} smsBody={state.fallback.smsBody} compact />}
               </div>
             )}
 

@@ -1,8 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { sendInquiryEmail } from "@/lib/email";
+import { deliverInquiry } from "@/lib/deliverInquiry";
 
 const schema = z.object({
   name: z.string().min(2, "이름을 2자 이상 입력해주세요"),
@@ -21,6 +20,7 @@ const schema = z.object({
 export type InquiryState = {
   success?: boolean;
   error?: string;
+  fallback?: { phone: string; smsBody: string };
   fieldErrors?: Partial<Record<"name" | "phone" | "agreedPrivacy", string>>;
 };
 
@@ -51,23 +51,17 @@ export async function submitInquiry(
 
   const { name, phone, inquiryType, carInterest, message } = result.data;
 
-  try {
-    await prisma.inquiry.create({
-      data: {
-        name,
-        phone,
-        type: inquiryType || null,
-        carInterest: carInterest || null,
-        message: message || null,
-        agreedPrivacy: true,
-      },
-    });
-
-    await sendInquiryEmail({ name, phone, carInterest, message });
-
-    return { success: true };
-  } catch (err) {
-    console.error("[submitInquiry]", err);
-    return { success: false, error: "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요." };
-  }
+  const r = await deliverInquiry({
+    name,
+    phone,
+    type: inquiryType || null,
+    carInterest: carInterest || null,
+    message: message || null,
+  });
+  if (r.ok) return { success: true };
+  return {
+    success: false,
+    error: "지금 온라인 접수가 원활하지 않습니다. 아래 버튼으로 전화나 문자 주시면 바로 상담해 드립니다.",
+    fallback: { phone: r.fallbackPhone, smsBody: r.smsBody },
+  };
 }

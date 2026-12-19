@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { CarSvg } from "@/components/fleet/CarSvg";
+import { carImage } from "@/lib/carImage";
 
 export async function PromoSection() {
   /* [특가 차량] — 할인 라벨 우선, 없으면 전체 중 상위 4개 */
@@ -66,9 +67,9 @@ export async function PromoSection() {
 
             {/* 차량 이미지 */}
             <div className="transition-transform duration-300 group-hover:scale-[1.04]" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 24px 10px", position: "relative", zIndex: 1 }}>
-              {featured.thumbnail ? (
+              {carImage(featured) ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={featured.thumbnail} alt={featured.name} style={{ maxHeight: "240px", objectFit: "contain", filter: "drop-shadow(0 16px 32px rgba(0,0,0,.35))" }} />
+                <img src={carImage(featured)!} alt={featured.name} style={{ maxHeight: "240px", objectFit: "contain", filter: "drop-shadow(0 16px 32px rgba(0,0,0,.35))" }} />
               ) : (
                 <div style={{ width: "100%", maxWidth: "460px", filter: "drop-shadow(0 16px 32px rgba(0,0,0,.35))" }}>
                   <CarSvg category={featured.category} />
@@ -108,9 +109,9 @@ export async function PromoSection() {
                   {/* 미니 이미지 — 어두운 파랑 bg로 SVG가 잘 보임 */}
                   <div style={{ width: "90px", height: "72px", flexShrink: 0, borderRadius: "10px", background: "linear-gradient(135deg,#2256d4,#3d74ee)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                     <div className="transition-transform duration-300 group-hover:scale-[1.08]" style={{ width: "76px" }}>
-                      {car.thumbnail ? (
+                      {carImage(car) ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
-                        <img src={car.thumbnail} alt={car.name} style={{ width: "100%", objectFit: "contain", filter: "drop-shadow(0 2px 6px rgba(0,0,0,.3))" }} />
+                        <img src={carImage(car)!} alt={car.name} style={{ width: "100%", objectFit: "contain", filter: "drop-shadow(0 2px 6px rgba(0,0,0,.3))" }} />
                       ) : (
                         <CarSvg category={car.category} />
                       )}

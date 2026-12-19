@@ -7,6 +7,7 @@ import { CarCard } from "@/components/fleet/CarCard";
 import { siteConfig } from "@/config/site";
 import { NaverConvLink } from "@/components/NaverConvLink";
 import type { Metadata } from "next";
+import { carImage } from "@/lib/carImage";
 
 export async function generateMetadata({
   params,
@@ -88,9 +89,9 @@ export default async function FleetDetailPage({
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "44%", background: "linear-gradient(120deg,#2f6be6,#4f86f0)", clipPath: "polygon(0 42%,100% 0,100% 100%,0 100%)", opacity: 0.12 }} />
 
             <div className="relative z-[1] w-full h-full flex items-center justify-center p-[9%]">
-              {car.thumbnail ? (
+              {carImage(car) ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={car.thumbnail} alt={car.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                <img src={carImage(car)!} alt={car.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
               ) : (
                 <CarSvg category={car.category} />
               )}
