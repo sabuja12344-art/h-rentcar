@@ -1,10 +1,14 @@
 export const CAR_CATEGORIES = [
   "경차",
   "소형/준중형 세단",
+  "중형차",
+  "중형",
+  "대형",
   "중형/대형 세단",
   "SUV",
   "승합/미니밴",
   "수입/프리미엄",
+  "전기·친환경",
 ] as const;
 
 export type CarCategory = (typeof CAR_CATEGORIES)[number];

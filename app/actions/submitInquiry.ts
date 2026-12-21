@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sendInquiryEmail } from "@/lib/email";
+import { sendKakaoNotification } from "@/lib/kakao";
 
 const schema = z.object({
   name: z.string().min(2, "이름을 2자 이상 입력해주세요"),
@@ -64,6 +65,13 @@ export async function submitInquiry(
     });
 
     await sendInquiryEmail({ name, phone, carInterest, message });
+
+    await sendKakaoNotification(
+      `[현대렌트카] 상담 신청\n` +
+      `이름: ${name}\n연락처: ${phone}` +
+      (carInterest ? `\n관심차량: ${carInterest}` : "") +
+      (message     ? `\n내용: ${message}` : "")
+    );
 
     return { success: true };
   } catch (err) {

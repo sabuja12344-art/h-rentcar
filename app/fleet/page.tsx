@@ -2,12 +2,13 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { CarCard } from "@/components/fleet/CarCard";
+import { FleetFilters } from "@/components/fleet/FleetFilters";
 import { CAR_CATEGORIES, PRICE_FILTERS, SEAT_FILTERS } from "@/lib/constants";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "차량 안내",
-  description: "광주 월 장기렌트 가능한 전 차종. 경차부터 수입/프리미엄까지 120여 종.",
+  description: "화성 월 장기렌트 가능한 전 차종. 경차부터 수입/프리미엄까지 120여 종.",
 };
 
 type SearchParams = {
@@ -15,12 +16,6 @@ type SearchParams = {
   price?: string;
   seats?: string;
 };
-
-function activeBtn(active: boolean) {
-  return active
-    ? "bg-blue border-blue text-white"
-    : "border-[var(--line-strong)] text-ink-soft hover:border-blue-bright hover:text-blue-bright";
-}
 
 export default async function FleetPage({
   searchParams,
@@ -42,14 +37,6 @@ export default async function FleetPage({
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 
-  function filterHref(overrides: Partial<SearchParams>) {
-    const params = new URLSearchParams();
-    const merged = { category, price, seats, ...overrides };
-    Object.entries(merged).forEach(([k, v]) => { if (v) params.set(k, v); });
-    const s = params.toString();
-    return `/fleet${s ? "?" + s : ""}`;
-  }
-
   return (
     <main className="fleet-main">
       <div className="wrap">
@@ -64,71 +51,12 @@ export default async function FleetPage({
           </p>
         </div>
 
-        {/* 카테고리 필터 */}
-        <div style={{ marginBottom: "16px" }}>
-          <div className="text-[11.5px] text-ink-dim font-semibold uppercase tracking-wider" style={{ marginBottom: "10px" }}>차종</div>
-          <div className="flex gap-2 flex-wrap">
-            <Link
-              href={filterHref({ category: undefined })}
-              className={`filter-btn rounded-full text-[13px] font-semibold border transition-colors duration-150 ${activeBtn(!category)}`}
-            >
-              전체
-            </Link>
-            {CAR_CATEGORIES.map((cat) => (
-              <Link
-                key={cat}
-                href={filterHref({ category: cat })}
-                className={`filter-btn rounded-full text-[13px] font-semibold border transition-colors duration-150 ${activeBtn(category === cat)}`}
-              >
-                {cat}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* 가격 필터 */}
-        <div style={{ marginBottom: "16px" }}>
-          <div className="text-[11.5px] text-ink-dim font-semibold uppercase tracking-wider" style={{ marginBottom: "10px" }}>월 렌트료</div>
-          <div className="flex gap-2 flex-wrap">
-            <Link
-              href={filterHref({ price: undefined })}
-              className={`filter-btn rounded-full text-[13px] font-semibold border transition-colors duration-150 ${activeBtn(!price)}`}
-            >
-              전체
-            </Link>
-            {PRICE_FILTERS.map((p) => (
-              <Link
-                key={p.key}
-                href={filterHref({ price: p.key })}
-                className={`filter-btn rounded-full text-[13px] font-semibold border transition-colors duration-150 ${activeBtn(price === p.key)}`}
-              >
-                {p.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* 인원 필터 */}
-        <div className="border-b border-[var(--line)]" style={{ marginBottom: "28px", paddingBottom: "16px" }}>
-          <div className="text-[11.5px] text-ink-dim font-semibold uppercase tracking-wider" style={{ marginBottom: "10px" }}>인원</div>
-          <div className="flex gap-2 flex-wrap">
-            <Link
-              href={filterHref({ seats: undefined })}
-              className={`filter-btn rounded-full text-[13px] font-semibold border transition-colors duration-150 ${activeBtn(!seats)}`}
-            >
-              전체
-            </Link>
-            {SEAT_FILTERS.map((s) => (
-              <Link
-                key={s.key}
-                href={filterHref({ seats: s.key })}
-                className={`filter-btn rounded-full text-[13px] font-semibold border transition-colors duration-150 ${activeBtn(seats === s.key)}`}
-              >
-                {s.label}
-              </Link>
-            ))}
-          </div>
-        </div>
+        <FleetFilters
+          categories={CAR_CATEGORIES}
+          priceFilters={PRICE_FILTERS}
+          seatFilters={SEAT_FILTERS}
+          current={{ category, price, seats }}
+        />
 
         {/* 결과 카운트 */}
         <div className="mb-6 text-[14px] text-ink-dim">
@@ -151,7 +79,7 @@ export default async function FleetPage({
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" style={{ gap: "24px" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[12px] sm:gap-[24px]">
             {cars.map((car) => (
               <CarCard key={car.id} car={car} />
             ))}

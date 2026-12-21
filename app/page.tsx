@@ -13,9 +13,16 @@ import { ConsultSection } from "@/components/home/ConsultSection";
 export default function Home() {
   return (
     <>
+      {/* 배너: 항상 최상단 */}
       <HeroCarousel />
-      <TrustBand />
-      <FleetSection />
+      {/*
+        HTML 순서 = 모바일 순서: fleet → trust
+        PC(>680px)에서만 CSS로 trust를 위로 올림 (order:-1)
+      */}
+      <div className="trust-fleet-swap">
+        <div className="fleet-slot"><FleetSection /></div>
+        <div className="trust-slot"><TrustBand /></div>
+      </div>
       <PromoSection />
       <ProcessSection />
       <CategorySection />

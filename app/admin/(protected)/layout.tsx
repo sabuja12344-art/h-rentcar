@@ -1,3 +1,5 @@
+"use client";
+
 import { AdminNav } from "@/components/admin/AdminNav";
 import { logout } from "@/app/actions/admin";
 

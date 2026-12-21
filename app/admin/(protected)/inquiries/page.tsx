@@ -1,18 +1,14 @@
 export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/prisma";
 import { updateInquiryStatus, deleteInquiry } from "@/app/actions/inquiries";
+import { DeleteButton } from "@/components/admin/DeleteButton";
+import { StatusSelect } from "@/components/admin/StatusSelect";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "상담 문의 | 어드민" };
 
 const th: React.CSSProperties = { textAlign: "left", fontSize: "13px", color: "#64748b", fontWeight: 600, padding: "13px 16px", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "14px 16px", fontSize: "14px", color: "#334155", borderBottom: "1px solid #f1f5f9" };
-
-const STATUS_OPTIONS = [
-  { value: "NEW", label: "신규", bg: "#eff6ff", color: "#2563eb" },
-  { value: "IN_PROGRESS", label: "상담중", bg: "#fefce8", color: "#ca8a04" },
-  { value: "DONE", label: "완료", bg: "#f0fdf4", color: "#16a34a" },
-];
 
 export default async function AdminInquiriesPage() {
   const inquiries = await prisma.inquiry.findMany({ orderBy: { createdAt: "desc" } });
@@ -42,7 +38,6 @@ export default async function AdminInquiriesPage() {
               <tr><td colSpan={8} style={{ ...td, textAlign: "center", padding: "56px", color: "#94a3b8" }}>접수된 상담이 없습니다.</td></tr>
             )}
             {inquiries.map((inq) => {
-              const currentStatus = STATUS_OPTIONS.find(s => s.value === inq.status) ?? STATUS_OPTIONS[0];
               const deleteAction = deleteInquiry.bind(null, inq.id);
               const changeStatusAction = async (fd: FormData) => {
                 "use server";
@@ -70,24 +65,10 @@ export default async function AdminInquiriesPage() {
                     <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "13px", color: "#64748b" }} title={inq.message ?? ""}>{inq.message || "—"}</div>
                   </td>
                   <td style={td}>
-                    <form action={changeStatusAction}>
-                      <select
-                        name="status"
-                        defaultValue={inq.status}
-                        onChange={e => { e.currentTarget.form?.requestSubmit(); }}
-                        style={{ padding: "5px 10px", borderRadius: "8px", fontSize: "13px", fontWeight: 600, border: "1px solid #e2e8f0", cursor: "pointer", background: currentStatus.bg, color: currentStatus.color, outline: "none" }}
-                      >
-                        {STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
-                      </select>
-                    </form>
+                    <StatusSelect action={changeStatusAction} currentValue={inq.status} />
                   </td>
                   <td style={td}>
-                    <form action={deleteAction} onSubmit={undefined}>
-                      <button type="submit" style={{ fontSize: "13px", color: "#94a3b8", background: "none", border: "none", cursor: "pointer", padding: "4px 8px", borderRadius: "6px" }}
-                        onClick={e => { if (!confirm("정말 삭제할까요?")) e.preventDefault(); }}>
-                        삭제
-                      </button>
-                    </form>
+                    <DeleteButton action={deleteAction} />
                   </td>
                 </tr>
               );

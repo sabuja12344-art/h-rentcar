@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/prisma";
 import { createRateCard, updateRateCard, deleteRateCard } from "@/app/actions/rate-cards";
+import { DeleteButton } from "@/components/admin/DeleteButton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "요금표 | 어드민" };
@@ -51,10 +52,7 @@ export default async function AdminRateCardsPage() {
                   <td style={td}>
                     <div style={{ display: "flex", gap: "8px" }}>
                       <button form={`rc-${item.id}`} type="submit" style={{ padding: "7px 14px", borderRadius: "8px", fontSize: "13px", fontWeight: 600, background: "#2563eb", color: "#fff", border: "none", cursor: "pointer" }}>저장</button>
-                      <form action={deleteAction} onSubmit={undefined}>
-                        <button type="submit" style={{ padding: "7px 14px", borderRadius: "8px", fontSize: "13px", fontWeight: 600, background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", cursor: "pointer" }}
-                          onClick={e => { if (!confirm("삭제할까요?")) e.preventDefault(); }}>삭제</button>
-                      </form>
+                      <DeleteButton action={deleteAction} label="삭제" confirm="삭제할까요?" />
                     </div>
                   </td>
                 </tr>

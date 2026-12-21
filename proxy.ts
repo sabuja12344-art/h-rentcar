@@ -10,6 +10,9 @@ export function proxy(request: NextRequest) {
   const secret = process.env.ADMIN_SESSION_SECRET;
 
   if (!token || !secret || token !== secret) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "관리자 로그인이 필요합니다." }, { status: 401 });
+    }
     const url = new URL("/admin/login", request.url);
     return NextResponse.redirect(url);
   }
@@ -18,5 +21,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/api/upload"],
 };

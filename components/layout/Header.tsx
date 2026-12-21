@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-
 const navLinks = [
   { href: "/#fleet", label: "차량안내" },
   { href: "/#steps", label: "장기렌트 안내" },
@@ -88,7 +87,7 @@ export function Header() {
 
       {/* 모바일 드로어 */}
       <nav
-        className={`sm:hidden fixed inset-x-0 top-[var(--header-h)] z-40 flex flex-col border-b border-[var(--line)] px-6 pb-5 pt-2 transition-transform duration-300 ${menuOpen ? "translate-y-0" : "-translate-y-[130%]"}`}
+        className={`sm:hidden fixed inset-x-0 top-[var(--header-h)] z-40 flex flex-col border-b border-[var(--line)] px-6 pb-5 pt-2 transition-all duration-300 ${menuOpen ? "translate-y-0 opacity-100 pointer-events-auto" : "-translate-y-full opacity-0 pointer-events-none"}`}
         style={{
           background: "rgba(255,255,255,.98)",
           backdropFilter: "blur(12px)",
@@ -113,6 +112,7 @@ export function Header() {
         >
           견적 상담
         </Link>
+
       </nav>
     </header>
   );

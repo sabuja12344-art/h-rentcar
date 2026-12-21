@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS "hr_reviews" (
 `;
 
 const client = new Client({
-  connectionString: "postgresql://postgres.qvzbkxfexxjjghmhlsnw:elehyRZyB4Ex0YED@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres",
+  connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
 });
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import type { Car } from "@prisma/client";
 import type { CarFormState } from "@/app/actions/cars";
+import { CAR_CATEGORIES } from "@/lib/constants";
 
 const S = {
   inp: { width: "100%", padding: "10px 14px", borderRadius: "8px", fontSize: "14px", border: "1px solid #d1d5db", color: "#0f172a", background: "#fff", outline: "none", boxSizing: "border-box", height: "42px" } as React.CSSProperties,
@@ -15,10 +16,10 @@ const S = {
   errText: { fontSize: "12px", color: "#ef4444", marginTop: "4px" } as React.CSSProperties,
 };
 
-const CATEGORIES = ["세단", "SUV", "승합·미니밴", "경차", "전기·친환경"];
+const CATEGORIES = [...CAR_CATEGORIES];
 const FUELS = ["가솔린", "디젤", "하이브리드", "전기", "LPG"];
 const LABELS = ["", "인기", "신차", "특가", "즉시출고"];
-const RENTAL_TYPES = ["단기렌트", "장기렌트", "월렌트"];
+const RENTAL_TYPES = ["일반대여", "단기렌트", "장기렌트", "월렌트"];
 const OPTIONS = ["금연", "네비", "블랙박스", "후방카메라", "하이패스", "만21세이상", "열선시트", "통풍시트", "열선핸들", "카플레이", "원격시동"];
 
 function FieldError({ msg }: { msg?: string }) {
@@ -47,6 +48,29 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
 
   const currentOptions: string[] = (() => { try { return JSON.parse(d.options ?? "[]"); } catch { return []; } })();
   const currentRentalTypes: string[] = (() => { try { return JSON.parse(d.rentalTypes ?? "[]"); } catch { return []; } })();
+
+  const [thumbnailUrl, setThumbnailUrl] = useState(d.thumbnail ?? "");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (data.url) setThumbnailUrl(data.url);
+      else setUploadError(data.error ?? "업로드 실패");
+    } catch {
+      setUploadError("업로드 중 오류가 발생했습니다.");
+    }
+    setUploading(false);
+  }
 
   return (
     <form action={formAction}>
@@ -108,13 +132,17 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
         <div style={S.cardTitle}>가격 · 계약</div>
         <div style={S.grid3}>
           <div>
+            <label style={S.lbl}>1일 대여료 (원)</label>
+            <input name="dailyPrice" type="number" placeholder="50000" defaultValue={d.dailyPrice ?? ""} style={S.inp} />
+          </div>
+          <div>
+            <label style={S.lbl}>1주일 대여료 (만원)</label>
+            <input name="weeklyPrice" type="number" placeholder="18" defaultValue={d.weeklyPrice ?? ""} style={S.inp} />
+          </div>
+          <div>
             <label style={S.lbl}>월 렌트료 (만원) *</label>
             <input name="monthlyPrice" type="number" min="1" placeholder="43" defaultValue={d.monthlyPrice ?? ""} style={S.inp} />
             <FieldError msg={fe.monthlyPrice} />
-          </div>
-          <div>
-            <label style={S.lbl}>일 대여료 (원)</label>
-            <input name="dailyPrice" type="number" placeholder="50000" defaultValue={d.dailyPrice ?? ""} style={S.inp} />
           </div>
           <div>
             <label style={S.lbl}>계약기간</label>
@@ -172,9 +200,56 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
       {/* 상세 설명 */}
       <div style={S.card}>
         <div style={S.cardTitle}>상세 설명</div>
-        <div>
-          <label style={S.lbl}>썸네일 이미지 URL</label>
-          <input name="thumbnail" type="text" placeholder="https://..." defaultValue={d.thumbnail ?? ""} style={{ ...S.inp, marginBottom: "16px" }} />
+        {/* 썸네일 업로드 */}
+        <div style={{ marginBottom: "16px" }}>
+          <label style={S.lbl}>썸네일 이미지</label>
+          <input type="hidden" name="thumbnail" value={thumbnailUrl} />
+
+          <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
+            {/* 미리보기 */}
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              style={{
+                width: "120px", height: "80px", borderRadius: "8px", border: "2px dashed #d1d5db",
+                overflow: "hidden", flexShrink: 0, cursor: "pointer", background: "#f8fafc",
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >
+              {thumbnailUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={thumbnailUrl} alt="미리보기" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              ) : (
+                <svg viewBox="0 0 24 24" width="28" fill="none" stroke="#cbd5e1" strokeWidth="1.5" strokeLinecap="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+              )}
+            </div>
+
+            <div style={{ flex: 1 }}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                style={{ display: "none" }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                style={{ padding: "8px 16px", borderRadius: "8px", fontSize: "13px", fontWeight: 600, background: uploading ? "#e2e8f0" : "#f1f5f9", color: "#374151", border: "1px solid #d1d5db", cursor: uploading ? "not-allowed" : "pointer" }}
+              >
+                {uploading ? "업로드 중..." : thumbnailUrl ? "이미지 교체" : "이미지 선택"}
+              </button>
+              {uploadError && <p style={{ fontSize: "12px", color: "#ef4444", marginTop: "6px" }}>{uploadError}</p>}
+              {thumbnailUrl && !uploading && (
+                <p style={{ fontSize: "12px", color: "#10b981", marginTop: "6px" }}>✓ 업로드 완료</p>
+              )}
+              <p style={{ fontSize: "11px", color: "#94a3b8", marginTop: "6px" }}>JPG, PNG, WebP 권장 · 최대 5MB</p>
+            </div>
+          </div>
         </div>
         <div>
           <label style={S.lbl}>차량 설명</label>

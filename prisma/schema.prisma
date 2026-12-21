@@ -18,6 +18,7 @@ model Car {
   thumbnail     String   @default("")
   images        String   @default("[]")
   monthlyPrice  Int
+  weeklyPrice   Int?
   dailyPrice    Int?
   deposit       String?
   contractTerms String?

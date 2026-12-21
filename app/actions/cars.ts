@@ -12,7 +12,7 @@ export type CarFormState = {
 
 const optStr = () => z.string().optional().transform((v) => v || null);
 
-const RENTAL_OPTIONS = ["단기렌트", "장기렌트", "월렌트"];
+const RENTAL_OPTIONS = ["일반대여", "단기렌트", "장기렌트", "월렌트"];
 const OPTION_LIST = ["금연", "네비", "블랙박스", "후방카메라", "하이패스", "만21세이상", "열선시트", "통풍시트", "열선핸들", "카플레이", "원격시동"];
 
 const carSchema = z.object({
@@ -22,6 +22,7 @@ const carSchema = z.object({
   category: z.string().min(1, "차종을 선택하세요"),
   brand: optStr(),
   monthlyPrice: z.coerce.number().int().min(1, "월 렌트료를 입력하세요"),
+  weeklyPrice: z.preprocess((v) => (!v || v === "" ? null : Number(v)), z.number().int().nullable()),
   dailyPrice: z.preprocess((v) => (!v || v === "" ? null : Number(v)), z.number().int().nullable()),
   year: optStr(),
   fuel: optStr(),

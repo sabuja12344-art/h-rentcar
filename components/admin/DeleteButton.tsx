@@ -3,14 +3,15 @@
 interface Props {
   action: () => Promise<void>;
   label?: string;
+  confirm?: string;
 }
 
-export function DeleteButton({ action }: Props) {
+export function DeleteButton({ action, label = "삭제", confirm: msg = "정말 삭제할까요?" }: Props) {
   return (
     <form
       action={action}
       onSubmit={(e) => {
-        if (!confirm("정말 삭제할까요?")) e.preventDefault();
+        if (!window.confirm(msg)) e.preventDefault();
       }}
     >
       <button

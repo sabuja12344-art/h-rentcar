@@ -43,17 +43,17 @@ export function HeroCarouselClient({ banners }: { banners: Banner[] }) {
   const slides = useFallback ? FALLBACK_SLIDES : banners.map((b, i) => ({
     id: b.id,
     idx: i + 1,
-    imageUrl: undefined as string | undefined,
-    bg: `radial-gradient(620px 340px at 76% 28%, ${b.glow}, transparent 62%), linear-gradient(120deg,#12203c,#0d1830 60%,#0b1424)`,
+    imageUrl: b.imageUrl ?? undefined,
+    bg: `radial-gradient(620px 340px at 76% 28%, ${b.glow ?? "rgba(61,139,255,.28)"}, transparent 62%), linear-gradient(120deg,#12203c,#0d1830 60%,#0b1424)`,
   }));
 
   return (
-    <section style={{ padding: "22px 0" }}>
+    <section className="py-[12px] sm:py-[22px]">
       <div className="wrap">
 
         {/* 슬라이더 */}
         <div
-          className="relative rounded-[24px] overflow-hidden"
+          className="hero-slider relative rounded-[24px] overflow-hidden"
           style={{
             border: "1px solid var(--line)",
             boxShadow: "var(--shadow-hover)",
@@ -73,11 +73,9 @@ export function HeroCarouselClient({ banners }: { banners: Banner[] }) {
             {slides.map((slide) => (
               <div
                 key={slide.id}
-                className="relative overflow-hidden flex-shrink-0"
+                className="hero-banner-slide relative overflow-hidden flex-shrink-0 aspect-[32/11]"
                 style={{
                   width: `${100 / count}%`,
-                  aspectRatio: "32/11",
-                  minHeight: "300px",
                   background: slide.bg,
                 }}
               >
@@ -86,7 +84,7 @@ export function HeroCarouselClient({ banners }: { banners: Banner[] }) {
                   <img
                     src={slide.imageUrl}
                     alt={`메인 배너 ${slide.idx}`}
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
                   />
                 ) : (
                   <>
@@ -177,8 +175,8 @@ export function HeroCarouselClient({ banners }: { banners: Banner[] }) {
           )}
         </div>
 
-        {/* 배너 하단 통계 */}
-        <div style={{ display: "flex", gap: "36px", marginTop: "20px", flexWrap: "wrap", padding: "0 6px" }}>
+        {/* 배너 하단 통계 — 모바일 숨김 */}
+        <div className="hidden sm:flex" style={{ gap: "36px", marginTop: "20px", flexWrap: "wrap", padding: "0 6px" }}>
           {stats.map(s => (
             <div key={s.l} style={{ minWidth: "96px" }}>
               <div style={{ fontSize: "24px", fontWeight: 800, letterSpacing: "-.02em" }}>

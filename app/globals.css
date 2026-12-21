@@ -195,6 +195,119 @@ details.qa[open] .qa-plus { transform: rotate(45deg); }
 .cta-banner-btn { transition: transform .15s, box-shadow .15s; }
 .cta-banner-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,.28) !important; }
 
+/* ── CarCard 반응형 레이아웃 (Tailwind sm: 미적용 문제 우회) ──
+   모바일(≤680px): 가로형 flex-row / PC(≥681px): 세로형 flex-col
+*/
+.car-card { display: flex; flex-direction: row; height: 170px; }
+/* PC 전용 패널: 모바일에서 숨김 */
+.car-card-pc-img  { display: none; }
+.car-card-pc-body { display: none; }
+/* 모바일 전용 패널: 기본 표시 */
+/* (display 값은 inline style에서 설정: mob-info=flex, mob-img=grid) */
+
+@media (min-width: 681px) {
+  .car-card { flex-direction: column; height: auto; }
+  /* 모바일 패널 숨김 — inline style 오버라이드를 위해 !important */
+  .car-card-mob-info { display: none !important; }
+  .car-card-mob-img  { display: none !important; }
+  /* PC 패널 표시 */
+  .car-card-pc-img  { display: block; }
+  .car-card-pc-body { display: flex; }
+}
+
+/* ── 홈 섹션 순서 제어 ──
+   HTML 순서 = 모바일 기준: fleet → trust
+   PC(681px+)에서만 trust를 위로 올려 원래 순서(trust → fleet) 복원
+*/
+.trust-fleet-swap { display: flex; flex-direction: column; }
+@media (min-width: 681px) {
+  .trust-fleet-swap .trust-slot { order: -1; }
+}
+
+/* ── 모바일(≤680px) 전용 스타일 ── */
+@media (max-width: 680px) {
+  /* 섹션 상하 여백 축소 */
+  .section-py {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  /* 섹션 헤더 여백 축소 */
+  .sec-header { margin-bottom: 14px; }
+
+  /* H2 크기 축소 */
+  .sec-h2 { font-size: 20px; }
+
+  /* FleetSection 모바일 헤더 — 제목과 링크를 한 줄로 */
+  .fleet-mobile-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  .fleet-popular-label { display: none; }
+  .fleet-desc { display: none; }
+
+  /* 배너 모바일: full-width (wrap 패딩 돌파) + 높이 제한 */
+  .hero-slider {
+    margin-left: -24px;
+    margin-right: -24px;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+  }
+  .hero-banner-slide {
+    aspect-ratio: auto !important;
+    height: 140px !important;
+  }
+  .hero-banner-slide img {
+    object-fit: cover !important;
+  }
+}
+
+/* ── FleetSection 카테고리 탭 ── */
+.fleet-tabs-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin-bottom: 24px;
+}
+.fleet-tabs-wrap::-webkit-scrollbar { display: none; }
+.fleet-tabs {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  min-width: 100%;
+}
+.fleet-tab {
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.fleet-tab:hover {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.fleet-tab-active {
+  background: var(--color-blue);
+  color: #fff;
+  border-color: var(--color-blue);
+}
+.fleet-tab-active:hover {
+  background: var(--color-blue-dark);
+  color: #fff;
+}
+@media (max-width: 680px) {
+  .fleet-tab { font-size: 13px; padding: 6px 14px; }
+  .fleet-tabs-wrap { margin-bottom: 14px; }
+}
+
 /* 플로팅 버튼 위치 */
 .float-btns {
   position: fixed;
