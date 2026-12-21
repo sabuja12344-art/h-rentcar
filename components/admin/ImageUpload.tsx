@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { uploadImage } from "@/lib/uploadImage";
 
 type Props = {
   name: string;
@@ -24,15 +25,9 @@ export function ImageUpload({ name, defaultValue = "", folder = "misc", label = 
     setUploading(true);
     setError("");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("folder", folder);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (data.url) setUrl(data.url);
-      else setError(data.error ?? "업로드 실패");
-    } catch {
-      setError("업로드 중 오류가 발생했습니다.");
+      setUrl(await uploadImage(file, folder));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "업로드 중 오류가 발생했습니다.");
     }
     setUploading(false);
   }

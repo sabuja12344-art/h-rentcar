@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { Car } from "@prisma/client";
 import type { CarFormState } from "@/app/actions/cars";
 import { CAR_CATEGORIES } from "@/lib/constants";
+import { uploadImage } from "@/lib/uploadImage";
 
 const S = {
   inp: { width: "100%", padding: "10px 14px", borderRadius: "8px", fontSize: "14px", border: "1px solid #d1d5db", color: "#0f172a", background: "#fff", outline: "none", boxSizing: "border-box", height: "42px" } as React.CSSProperties,
@@ -60,14 +61,9 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
     setUploading(true);
     setUploadError("");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (data.url) setThumbnailUrl(data.url);
-      else setUploadError(data.error ?? "업로드 실패");
-    } catch {
-      setUploadError("업로드 중 오류가 발생했습니다.");
+      setThumbnailUrl(await uploadImage(file, "cars"));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "업로드 중 오류가 발생했습니다.");
     }
     setUploading(false);
   }
@@ -247,7 +243,7 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
               {thumbnailUrl && !uploading && (
                 <p style={{ fontSize: "12px", color: "#10b981", marginTop: "6px" }}>✓ 업로드 완료</p>
               )}
-              <p style={{ fontSize: "11px", color: "#94a3b8", marginTop: "6px" }}>JPG, PNG, WebP 권장 · 최대 5MB</p>
+              <p style={{ fontSize: "11px", color: "#94a3b8", marginTop: "6px" }}>JPG, PNG, WebP 권장 · 용량은 자동으로 줄어듭니다</p>
             </div>
           </div>
         </div>
