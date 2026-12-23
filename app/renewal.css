@@ -24,7 +24,7 @@
 .rn-header { position: sticky; top: 0; z-index: 100; height: var(--header-h); background: #fff; border-bottom: 1px solid var(--rn-line); }
 .rn-header .wrap { height: 100%; display: flex; align-items: center; gap: 48px; }
 .rn-logo { flex-shrink: 0; }
-.rn-logo img { display: block; height: 34px; width: auto; max-width: 240px; object-fit: contain; }
+.rn-logo img { display: block; height: 34px; width: auto; max-width: 260px; object-fit: contain; }
 .rn-header nav { display: flex; gap: 32px; flex: 1; }
 .rn-header nav a { font-size: 16px; font-weight: 600; color: var(--rn-ink); white-space: nowrap; }
 .rn-header nav a:hover { color: var(--rn-blue); }
@@ -156,7 +156,7 @@
   :root { --header-h: 60px; }
   .wrap { padding: 0 18px; }
   .rn-header .wrap { gap: 10px; }
-  .rn-logo img { height: 22px; max-width: 160px; }
+  .rn-logo img { height: 21px; max-width: 160px; }
   .rn-hero { --k: .295; }
   .rn-hero-bg { right: calc(6px - 932px * var(--k)); bottom: calc(50px - 201px * var(--k)); }
   .rn-hero-in { min-height: 380px; padding-top: 30px; }

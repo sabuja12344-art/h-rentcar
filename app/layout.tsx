@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: "현대렌트카 | 화성 월 장기렌트",
     description: "화성·경기 당일배차/월장기/장기렌트 현대렌트카. 보험·정비 포함, 월 45만원부터 시작.",
     url: "https://h-rentcar.vercel.app",
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "현대렌트카 단기렌트, 월렌트, 장기렌트" }],
+    images: [{ url: "/images/og-2.jpg", width: 1200, height: 630, alt: "현대렌트카 단기렌트, 월렌트, 장기렌트" }],
     siteName: "현대렌트카",
     locale: "ko_KR",
     type: "website",

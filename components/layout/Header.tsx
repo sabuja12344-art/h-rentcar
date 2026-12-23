@@ -20,9 +20,9 @@ export function Header({ logoUrl }: { logoUrl?: string }) {
   return (
     <header className="rn-header">
       <div className="wrap">
-        <Link href="/" onClick={close} className="rn-logo" aria-label="현대렌트카 홈">
+        <Link href="/" onClick={close} className="rn-logo" aria-label="경기현대렌트카 홈">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logoUrl || "/images/logo.png"} alt="현대렌트카" />
+          <img src={logoUrl || "/images/logo.png"} alt="경기현대렌트카" />
         </Link>
         <nav className={open ? "is-open" : ""} aria-label="주 메뉴">
           {navLinks.map((l) => (
