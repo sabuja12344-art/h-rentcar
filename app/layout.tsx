@@ -8,17 +8,19 @@ import { FloatingButtons } from "@/components/layout/FloatingButtons";
 import { FooterSlot } from "@/components/layout/FooterSlot";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://h-rentcar.vercel.app"),
   title: {
     default: "현대렌트카 | 화성 월 장기렌트",
     template: "%s | 현대렌트카",
   },
   description:
-    "화성·경기 당일배차/월장기/장기렌트 현대렌트카. 경차부터 수입/프리미엄까지 120여 종, 보험·정비 포함, 초기비용 없이 월 24만원부터 시작.",
+    "화성·경기 당일배차/월장기/장기렌트 현대렌트카. 경차부터 수입/프리미엄까지 120여 종, 보험·정비 포함, 초기비용 없이 월 45만원부터 시작.",
   keywords: ["화성 장기렌트", "화성 월렌트", "장기렌트", "현대렌트카", "화성 렌트카", "경기 렌트카"],
   openGraph: {
     title: "현대렌트카 | 화성 월 장기렌트",
-    description: "화성·경기 당일배차/월장기/장기렌트 현대렌트카. 보험·정비 포함, 월 24만원부터 시작.",
-    url: "https://h-rentcar.kr",
+    description: "화성·경기 당일배차/월장기/장기렌트 현대렌트카. 보험·정비 포함, 월 45만원부터 시작.",
+    url: "https://h-rentcar.vercel.app",
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "현대렌트카 단기렌트, 월렌트, 장기렌트" }],
     siteName: "현대렌트카",
     locale: "ko_KR",
     type: "website",

@@ -40,12 +40,18 @@
   right: calc(max(22px, 50vw - 698px) - 932px * var(--k)); bottom: calc(60px - 201px * var(--k));
 }
 .rn-hero-in { position: relative; min-height: 560px; padding-top: 76px; }
-.rn-hero h1 { font-size: 42px; font-weight: 600; line-height: 1.32; letter-spacing: -.035em; }
+.rn-hero h1 { font-size: 42px; font-weight: 600; line-height: 1.32; letter-spacing: -.035em; white-space: pre-line; }
 .rn-hero-tel { display: inline-flex; align-items: center; gap: 14px; margin: 16px 0 8px; font-size: 56px; font-weight: 700; line-height: 1.15; letter-spacing: -.03em; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rn-hero-tel svg { width: 42px; flex-shrink: 0; color: #d8b98a; }
 .rn-hero-tel:hover { color: #f0dcbc; }
 .rn-hero p { font-size: 18px; color: #cdd5e2; }
 .rn-hero .rn-btn { margin-top: 28px; }
+/* 어드민에서 사진을 올렸을 때. 글자가 읽히도록 글자 쪽만 어둡게 덮는다 */
+.has-photo .rn-hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.has-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,13,28,.85), rgba(5,13,28,.55) 40%, transparent 72%); }
+.has-photo .rn-hero-in { z-index: 1; }
+.rn-hero.is-full { padding-bottom: 48px; }
+.is-full a, .is-full .rn-hero-photo { display: block; width: 100%; height: auto; }
 
 /* 차량 찾기 */
 .rn-fleet { display: flow-root; padding-bottom: 88px; }
@@ -159,6 +165,8 @@
   .rn-hero-tel svg { width: 28px; }
   .rn-hero p { font-size: 15px; }
   .rn-hero .rn-btn { display: none; }
+  .has-photo::after { background: linear-gradient(180deg, rgba(5,13,28,.85), rgba(5,13,28,.55) 45%, transparent 75%); }
+  .rn-hero.is-full { padding-bottom: 36px; }
   .rn-search { margin-top: -36px; padding: 18px; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .rn-search label { font-size: 19px; }
   .rn-search input { padding: 0 12px; }

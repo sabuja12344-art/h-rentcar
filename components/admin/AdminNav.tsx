@@ -64,7 +64,7 @@ const navItems = [
   },
   {
     href: "/admin/banners",
-    label: "배너 관리",
+    label: "메인 배너",
     exact: false,
     icon: (
       <svg viewBox="0 0 20 20" width="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
