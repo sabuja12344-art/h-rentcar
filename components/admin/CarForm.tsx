@@ -117,7 +117,7 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
             <input name="seats" type="number" min="1" max="45" placeholder="5" defaultValue={d.seats ?? ""} style={S.inp} />
           </div>
           <div>
-            <label style={S.lbl}>연식</label>
+            <label style={S.lbl}>연식 (관리용, 사이트에는 안 나옴)</label>
             <input name="year" type="text" placeholder="예: 2024년형" defaultValue={d.year ?? ""} style={S.inp} />
           </div>
         </div>

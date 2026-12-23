@@ -7,7 +7,7 @@ const BRAND_LABEL: Record<string, string> = { "Mercedes-Benz": "벤츠", KG모�
 export const brandOf = (car: Car) => BRAND_LABEL[car.brand ?? ""] ?? car.brand ?? "기타";
 
 export function CarTile({ car }: { car: Car }) {
-  const spec = [car.seats && `${car.seats}인승`, car.fuel, car.year].filter(Boolean).join(" · ");
+  const spec = [car.seats && `${car.seats}인승`, car.fuel].filter(Boolean).join(" · ");
   return (
     <article className="rn-card">
       <Link href={`/fleet/${car.id}`} className="rn-card-img">

@@ -63,7 +63,6 @@ export default async function FleetDetailPage({
     { label: "차종", value: car.category },
     ...(car.fuel ? [{ label: "연료", value: car.fuel }] : []),
     ...(car.seats ? [{ label: "인승", value: `${car.seats}인승` }] : []),
-    ...(car.year ? [{ label: "연식", value: car.year }] : []),
     ...(car.mileage ? [{ label: "주행거리", value: car.mileage }] : []),
     ...(car.contractTerms ? [{ label: "계약기간", value: car.contractTerms }] : []),
     ...(car.deposit ? [{ label: "보증금", value: car.deposit }] : []),
