@@ -48,7 +48,7 @@ const SORTS: Record<string, (a: Car, b: Car) => number> = {
   차량명순: (a, b) => a.name.localeCompare(b.name, "ko"),
 };
 
-const QUICK = ["그랜저", "카니발", "싼타페", "쏘렌토", "G80", "스타리아"];
+const QUICK = ["그랜저", "카니발", "싼타페", "쏘렌토", "팰리세이드", "투싼", "스포티지", "GV80"];
 
 function typesOf(car: Car): string[] {
   try {
@@ -58,7 +58,8 @@ function typesOf(car: Car): string[] {
   }
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/\s/g, "");
+// 팰리세이드는 "펠리세이드"로도 많이 적어서 같은 말로 본다
+const norm = (s: string) => s.toLowerCase().replace(/\s/g, "").replace("팰리", "펠리");
 
 function FilterRow({
   label,
@@ -155,19 +156,33 @@ export function FleetSectionClient({ cars, initialType }: { cars: Car[]; initial
             />
             <button type="submit" className="rn-btn rn-btn-navy">검색</button>
           </div>
-          <div className="rn-quick">
-            {QUICK.filter((n) => cars.some((c) => c.name.includes(n))).map((n) => (
+          <div className="rn-quick" role="group" aria-labelledby="quick-label">
+            <span id="quick-label">자주 찾는 차종</span>
+            {QUICK.filter((n) => cars.some((c) => norm(c.name).includes(norm(n)))).map((n) => (
               <button
                 key={n}
                 type="button"
+                aria-pressed={q === norm(n)}
                 onClick={() => {
-                  on(setText)(n);
+                  /* 다른 조건이 남아 있으면 차가 안 나올 수 있어 먼저 비운다 */
+                  reset();
+                  setText(n);
                   goList();
                 }}
               >
                 {n}
               </button>
             ))}
+            <button
+              type="button"
+              className="is-all"
+              onClick={() => {
+                reset();
+                goList();
+              }}
+            >
+              전체 차량
+            </button>
           </div>
         </form>
 
