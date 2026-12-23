@@ -6,7 +6,15 @@ import { Header } from "./Header";
 import { siteConfig } from "@/config/site";
 import { NaverConvLink } from "@/components/NaverConvLink";
 
-export function SiteShell({ children, sidePanel }: { children: React.ReactNode; sidePanel?: React.ReactNode }) {
+export function SiteShell({
+  children,
+  logoUrl,
+  kakaoUrl,
+}: {
+  children: React.ReactNode;
+  logoUrl?: string;
+  kakaoUrl?: string;
+}) {
   const pathname = usePathname();
 
   if (pathname?.startsWith("/admin")) {
@@ -15,9 +23,8 @@ export function SiteShell({ children, sidePanel }: { children: React.ReactNode; 
 
   return (
     <>
-      <Header />
+      <Header logoUrl={logoUrl} />
       <main className="flex-1">{children}</main>
-      {sidePanel}
 
       {/* 모바일 하단 바 */}
       <nav
@@ -38,7 +45,7 @@ export function SiteShell({ children, sidePanel }: { children: React.ReactNode; 
           전화
         </NaverConvLink>
         <NaverConvLink
-          href={siteConfig.kakaoOpenUrl}
+          href={kakaoUrl || siteConfig.kakaoOpenUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex flex-col items-center gap-1 py-[10px] text-[11px] text-ink-soft"

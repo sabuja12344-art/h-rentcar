@@ -1,14 +1,14 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { CarCard } from "@/components/fleet/CarCard";
+import { CarTile } from "@/components/fleet/CarTile";
 import { FleetFilters } from "@/components/fleet/FleetFilters";
 import { CAR_CATEGORIES, PRICE_FILTERS, SEAT_FILTERS } from "@/lib/constants";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "차량 안내",
-  description: "화성 월 장기렌트 가능한 전 차종. 경차부터 수입/프리미엄까지 120여 종.",
+  description: "화성 월 장기렌트 가능한 전 차종. 경차부터 수입/프리미엄까지.",
 };
 
 type SearchParams = {
@@ -81,7 +81,7 @@ export default async function FleetPage({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[12px] sm:gap-[24px]">
             {cars.map((car) => (
-              <CarCard key={car.id} car={car} />
+              <CarTile key={car.id} car={car} />
             ))}
           </div>
         )}

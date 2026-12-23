@@ -3,10 +3,20 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { CarSvg } from "@/components/fleet/CarSvg";
-import { CarCard } from "@/components/fleet/CarCard";
+import { CarTile } from "@/components/fleet/CarTile";
 import { siteConfig } from "@/config/site";
 import { NaverConvLink } from "@/components/NaverConvLink";
 import type { Metadata } from "next";
+
+/* 어드민은 옵션을 JSON 목록으로 저장한다. 예전 쉼표 형식도 읽는다 */
+function parseOptions(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const list: unknown = JSON.parse(raw);
+    if (Array.isArray(list)) return list.map(String);
+  } catch {}
+  return raw.split(",").map((o) => o.trim()).filter(Boolean);
+}
 
 export async function generateMetadata({
   params,
@@ -63,6 +73,7 @@ export default async function FleetDetailPage({
   const specRows: (typeof specs)[] = [];
   for (let i = 0; i < specs.length; i += 2) specRows.push(specs.slice(i, i + 2));
 
+  const options = parseOptions(car.options);
   const isHot = car.label === "인기";
   const isSale = car.label?.includes("할인");
 
@@ -81,20 +92,13 @@ export default async function FleetDetailPage({
         <div className="grid md:grid-cols-[1fr_1fr] gap-10 lg:gap-16 items-start">
 
           {/* 좌: 이미지 */}
-          <div
-            className="relative rounded-[22px] overflow-hidden border border-[var(--line)]"
-            style={{ background: "linear-gradient(135deg,#f0f4fa,#e4ebf5)", aspectRatio: "4/3" }}
-          >
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "44%", background: "linear-gradient(120deg,#2f6be6,#4f86f0)", clipPath: "polygon(0 42%,100% 0,100% 100%,0 100%)", opacity: 0.12 }} />
-
-            <div className="relative z-[1] w-full h-full flex items-center justify-center p-[9%]">
-              {car.thumbnail ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={car.thumbnail} alt={car.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-              ) : (
-                <CarSvg category={car.category} />
-              )}
-            </div>
+          <div className="rn-detail-img">
+            {car.thumbnail ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={car.thumbnail} alt={car.name} />
+            ) : (
+              <CarSvg category={car.category} />
+            )}
 
             {car.label && (
               <div className="absolute top-4 left-4 z-[2]">
@@ -110,10 +114,6 @@ export default async function FleetDetailPage({
                 )}
               </div>
             )}
-
-            <div className="absolute bottom-4 right-4 z-[2] text-[12px] text-ink-dim bg-[rgba(255,255,255,.82)] backdrop-blur-sm rounded-full px-[12px] py-[6px] border border-[var(--line)]">
-              이미지 교체 예정
-            </div>
           </div>
 
           {/* 우: 정보 */}
@@ -198,13 +198,13 @@ export default async function FleetDetailPage({
             )}
 
             {/* 포함 옵션 — 기능 항목 강조 */}
-            {car.options && (
+            {options.length > 0 && (
               <div style={{ marginTop: car.description ? "28px" : "28px", padding: "22px 24px", borderRadius: "14px", border: "1px solid rgba(47,107,230,.18)", background: "rgba(47,107,230,.04)" }}>
                 <div style={{ fontSize: "12px", color: "var(--color-blue)", fontWeight: 700, marginBottom: "14px", letterSpacing: "0.06em", textTransform: "uppercase" }}>포함 옵션</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "9px" }}>
-                  {car.options.split(",").map((opt) => (
+                  {options.map((opt) => (
                     <span
-                      key={opt.trim()}
+                      key={opt}
                       style={{
                         fontSize: "13.5px",
                         color: "var(--color-blue)",
@@ -221,7 +221,7 @@ export default async function FleetDetailPage({
                       <svg viewBox="0 0 12 10" width="11" fill="none" style={{ flexShrink: 0 }}>
                         <polyline points="1 5 4.5 8.5 11 1" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
-                      {opt.trim()}
+                      {opt}
                     </span>
                   ))}
                 </div>
@@ -265,7 +265,7 @@ export default async function FleetDetailPage({
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {related.map(c => (
-                <CarCard key={c.id} car={c} />
+                <CarTile key={c.id} car={c} />
               ))}
             </div>
           </div>

@@ -1,72 +1,248 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { CarCard } from "@/components/fleet/CarCard";
+import { useMemo, useState } from "react";
 import type { Car } from "@prisma/client";
+import { CarTile, brandOf } from "@/components/fleet/CarTile";
 
-const TABS = [
-  { label: "전체", key: "전체" },
-  { label: "경차", key: "경차" },
-  { label: "세단", key: "세단" },
-  { label: "중형차", key: "중형차" },
-  { label: "SUV", key: "SUV" },
-  { label: "승합차", key: "승합차" },
-  { label: "수입/프리미엄", key: "수입/프리미엄" },
-];
+const ALL = "전체";
+const PAGE = 12;
 
-function matchTab(car: Car, tab: string): boolean {
-  if (tab === "전체") return true;
-  if (tab === "세단") return car.category.includes("세단");
-  if (tab === "중형차") return car.category === "중형차";
-  if (tab === "승합차") return car.category === "승합/미니밴";
-  if (tab === "수입/프리미엄") return car.category === "수입/프리미엄";
-  return car.category === tab;
+// 관리자 페이지의 대여 방식 옵션과 같은 이름을 쓴다
+const RENTAL_TYPES = ["일반대여", "단기렌트", "장기렌트", "월렌트"];
+
+// 심볼만 남긴 같은 색의 로고. 파일이 없는 브랜드는 이름만 나온다. [파일, 너비]
+const BRAND_LOGO: Record<string, [string, number]> = {
+  기아: ["kia", 66],
+  현대: ["hyundai", 54],
+  제네시스: ["genesis", 82],
+  벤츠: ["benz", 34],
+  BMW: ["bmw", 34],
+  쉐보레: ["chevrolet", 66],
+  KGM: ["kgm", 70],
+};
+
+
+// 관리자 차종 이름이 여러 갈래라 화면에서는 묶어서 보여준다
+const KINDS: Record<string, string[]> = {
+  경차: ["경차"],
+  "소형·준중형": ["소형/준중형 세단"],
+  중형: ["중형차", "중형"],
+  대형: ["대형", "중형/대형 세단"],
+  SUV: ["SUV"],
+  "승합·미니밴": ["승합/미니밴"],
+  수입: ["수입/프리미엄"],
+  "전기·친환경": ["전기·친환경"],
+};
+
+const PRICES: Record<string, [number, number]> = {
+  "60만 원 이하": [0, 60],
+  "60~100만 원": [60.01, 100],
+  "100~200만 원": [100.01, 200],
+  "200만 원 초과": [200.01, Infinity],
+};
+
+const SORTS: Record<string, (a: Car, b: Car) => number> = {
+  추천순: (a, b) => a.sortOrder - b.sortOrder,
+  "낮은 가격순": (a, b) => a.monthlyPrice - b.monthlyPrice,
+  "높은 가격순": (a, b) => b.monthlyPrice - a.monthlyPrice,
+  차량명순: (a, b) => a.name.localeCompare(b.name, "ko"),
+};
+
+const QUICK = ["그랜저", "카니발", "싼타페", "쏘렌토", "G80", "스타리아"];
+
+function typesOf(car: Car): string[] {
+  try {
+    return JSON.parse(car.rentalTypes);
+  } catch {
+    return [];
+  }
 }
 
-export function FleetSectionClient({ cars }: { cars: Car[] }) {
-  const [active, setActive] = useState("전체");
+const norm = (s: string) => s.toLowerCase().replace(/\s/g, "");
 
-  const filtered = cars.filter(c => matchTab(c, active));
+function FilterRow({
+  label,
+  items,
+  value,
+  onChange,
+}: {
+  label: string;
+  items: string[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="rn-filter" role="group" aria-label={label}>
+      <span>{label}</span>
+      <div>
+        {[ALL, ...items].map((it) => (
+          <button key={it} type="button" aria-pressed={value === it} onClick={() => onChange(it)}>
+            {it}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function FleetSectionClient({ cars, initialType }: { cars: Car[]; initialType?: string }) {
+  const [text, setText] = useState("");
+  const [type, setType] = useState(RENTAL_TYPES.includes(initialType ?? "") ? initialType! : ALL);
+  const [brand, setBrand] = useState(ALL);
+  const [price, setPrice] = useState(ALL);
+  const [kind, setKind] = useState(ALL);
+  const [fuel, setFuel] = useState(ALL);
+  const [sort, setSort] = useState("추천순");
+  const [limit, setLimit] = useState(PAGE);
+  const [open, setOpen] = useState(false);
+
+  const { brands, kinds, fuels, types } = useMemo(() => {
+    const count = new Map<string, number>();
+    cars.forEach((c) => count.set(brandOf(c), (count.get(brandOf(c)) ?? 0) + 1));
+    return {
+      brands: [...count].sort((a, b) => b[1] - a[1]),
+      kinds: Object.keys(KINDS).filter((k) => cars.some((c) => KINDS[k].includes(c.category))),
+      fuels: [...new Set(cars.map((c) => c.fuel).filter((f): f is string => !!f))],
+      types: RENTAL_TYPES.filter((t) => cars.some((c) => typesOf(c).includes(t))),
+    };
+  }, [cars]);
+
+  const q = norm(text);
+  const list = cars
+    .filter(
+      (c) =>
+        (!q || norm(`${brandOf(c)}${c.name}${c.nameEn ?? ""}${c.brand ?? ""}`).includes(q)) &&
+        (type === ALL || typesOf(c).includes(type)) &&
+        (brand === ALL || brandOf(c) === brand) &&
+        (kind === ALL || KINDS[kind].includes(c.category)) &&
+        (fuel === ALL || c.fuel === fuel) &&
+        (price === ALL || (c.monthlyPrice >= PRICES[price][0] && c.monthlyPrice <= PRICES[price][1]))
+    )
+    .sort(SORTS[sort]);
+
+  const on = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setLimit(PAGE);
+  };
+  const detail = [price, kind, fuel].filter((v) => v !== ALL).length;
+  const filtered = !!q || detail > 0 || type !== ALL || brand !== ALL;
+  const reset = () => {
+    setText("");
+    [setType, setBrand, setPrice, setKind, setFuel].forEach((s) => s(ALL));
+    setLimit(PAGE);
+  };
+  const goList = () => document.getElementById("lineup")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <>
-      {/* 카테고리 탭 */}
-      <div className="fleet-tabs-wrap">
-        <div className="fleet-tabs">
-          {TABS.map(tab => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActive(tab.key)}
-              className={`fleet-tab${active === tab.key ? " fleet-tab-active" : ""}`}
-            >
-              {tab.label}
+    <section id="fleet" className="rn-fleet">
+      <div className="wrap">
+        <form
+          className="rn-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            goList();
+          }}
+        >
+          <label htmlFor="car-search">차량 찾기</label>
+          <div className="rn-search-box">
+            <input
+              id="car-search"
+              type="search"
+              value={text}
+              onChange={(e) => on(setText)(e.target.value)}
+              placeholder="차량명이나 브랜드를 입력하세요"
+              autoComplete="off"
+            />
+            <button type="submit" className="rn-btn rn-btn-navy">검색</button>
+          </div>
+          <div className="rn-quick">
+            {QUICK.filter((n) => cars.some((c) => c.name.includes(n))).map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => {
+                  on(setText)(n);
+                  goList();
+                }}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </form>
+
+        <div id="lineup" className="rn-head">
+          <h2>보유 차량</h2>
+          <div className="rn-seg" role="group" aria-label="대여 방식">
+            {[ALL, ...types].map((t) => (
+              <button key={t} type="button" aria-pressed={type === t} onClick={() => on(setType)(t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rn-brands" role="group" aria-label="브랜드">
+          <button type="button" aria-pressed={brand === ALL} onClick={() => on(setBrand)(ALL)}>
+            <i className="rn-brand-logo">ALL</i>
+            <b>전체 <span>{cars.length}</span></b>
+          </button>
+          {brands.map(([b, n]) => (
+            <button key={b} type="button" aria-pressed={brand === b} onClick={() => on(setBrand)(b)}>
+              <i className="rn-brand-logo">
+                {BRAND_LOGO[b] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/images/brands/${BRAND_LOGO[b][0]}.png`} alt="" width={BRAND_LOGO[b][1]} />
+                ) : (
+                  b
+                )}
+              </i>
+              <b>{b} <span>{n}</span></b>
             </button>
           ))}
         </div>
-      </div>
 
-      {/* 차량 그리드 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[12px] md:gap-[24px]">
-        {filtered.map(car => (
-          <CarCard key={car.id} car={car} />
-        ))}
-        {filtered.length === 0 && (
-          <p style={{ gridColumn: "1/-1", textAlign: "center", padding: "48px 0", color: "var(--color-ink-soft)", fontSize: "15px" }}>
-            해당 차종의 차량이 준비 중입니다.
+        <button type="button" className="rn-more-filter" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          요금 · 차종 · 연료 선택{detail > 0 && ` (${detail})`}
+        </button>
+        <div className={`rn-filters${open ? " is-open" : ""}`}>
+          <FilterRow label="월 요금" items={Object.keys(PRICES)} value={price} onChange={on(setPrice)} />
+          <FilterRow label="차종" items={kinds} value={kind} onChange={on(setKind)} />
+          <FilterRow label="연료" items={fuels} value={fuel} onChange={on(setFuel)} />
+        </div>
+
+        <div className="rn-bar">
+          <p aria-live="polite">
+            차량 <b>{list.length}</b>대
+            {filtered && (
+              <button type="button" onClick={reset}>선택 초기화</button>
+            )}
           </p>
+          <select aria-label="정렬" value={sort} onChange={(e) => on(setSort)(e.target.value)}>
+            {Object.keys(SORTS).map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+
+        {list.length === 0 ? (
+          <div className="rn-empty">
+            <p>조건에 맞는 차량이 없습니다. 원하는 차량을 말씀해 주시면 찾아드리겠습니다.</p>
+            <button type="button" className="rn-btn rn-btn-line" onClick={reset}>전체 차량 보기</button>
+          </div>
+        ) : (
+          <div className="rn-grid">
+            {list.slice(0, limit).map((car) => (
+              <CarTile key={car.id} car={car} />
+            ))}
+          </div>
+        )}
+        {list.length > limit && (
+          <button type="button" className="rn-btn rn-btn-line rn-loadmore" onClick={() => setLimit(list.length)}>
+            나머지 {list.length - limit}대 더 보기
+          </button>
         )}
       </div>
-
-      <div style={{ textAlign: "center", marginTop: "32px" }}>
-        <Link
-          href="/fleet"
-          style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: 600, color: "var(--color-blue)", textDecoration: "none" }}
-        >
-          전체 차량 보기 →
-        </Link>
-      </div>
-    </>
+    </section>
   );
 }

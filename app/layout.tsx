@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./renewal.css";
+import { getSettings } from "@/lib/settings";
 import { SiteShell } from "@/components/layout/SiteShell";
-import { SideQuickForm } from "@/components/layout/SideQuickForm";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingButtons } from "@/components/layout/FloatingButtons";
 import { FooterSlot } from "@/components/layout/FooterSlot";
@@ -25,7 +26,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const s = await getSettings(["logo_url", "kakao_url"]);
+
   return (
     <html lang="ko" className="h-full antialiased">
       <head>
@@ -45,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-bg-deep text-ink">
-        <SiteShell sidePanel={<SideQuickForm />}>{children}</SiteShell>
+        <SiteShell logoUrl={s.logo_url} kakaoUrl={s.kakao_url}>{children}</SiteShell>
         <FooterSlot>
           <Footer />
           <FloatingButtons />

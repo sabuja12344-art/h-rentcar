@@ -177,6 +177,7 @@ details.qa[open] .qa-plus { transform: rotate(45deg); }
 
 /* 차량안내 필터 버튼 공통 패딩 */
 .filter-btn { padding: 7px 14px; }
+a.text-white { color: #fff; }
 
 /* ── PromoSection hover ── */
 .promo-featured {
