@@ -13,6 +13,17 @@ export const CAR_CATEGORIES = [
 
 export type CarCategory = (typeof CAR_CATEGORIES)[number];
 
+export const CAR_FUELS = ["가솔린", "디젤", "LPG", "하이브리드", "전기·친환경"];
+
+/* 연료는 "가솔린, LPG"처럼 쉼표로 이어 저장한다. 예전 값 "전기"는 "전기·친환경"으로 읽는다 */
+export function fuelsOf(fuel: string | null | undefined): string[] {
+  return (fuel ?? "")
+    .split(",")
+    .map((f) => f.trim())
+    .filter(Boolean)
+    .map((f) => (f === "전기" ? "전기·친환경" : f));
+}
+
 export const CAR_LABELS = ["인기", "신차"] as const;
 export type CarLabel = (typeof CAR_LABELS)[number];
 

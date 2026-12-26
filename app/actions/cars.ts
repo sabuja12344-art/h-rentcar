@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { CAR_FUELS } from "@/lib/constants";
 
 export type CarFormState = {
   error?: string;
@@ -25,7 +26,6 @@ const carSchema = z.object({
   weeklyPrice: z.preprocess((v) => (!v || v === "" ? null : Number(v)), z.number().int().nullable()),
   dailyPrice: z.preprocess((v) => (!v || v === "" ? null : Number(v)), z.number().int().nullable()),
   year: optStr(),
-  fuel: optStr(),
   seats: z.preprocess((v) => (!v || v === "" ? null : Number(v)), z.number().int().nullable()),
   mileage: optStr(),
   contractTerms: optStr(),
@@ -44,9 +44,16 @@ function flattenErrors(error: z.ZodError): Record<string, string> {
   );
 }
 
+function checkedValues(formData: FormData, name: string, allowed: string[]): string[] {
+  return allowed.filter((v) => formData.get(`${name}__${v}`) === "on");
+}
+
 function parseCheckboxArray(formData: FormData, name: string, allowed: string[]): string {
-  const selected = allowed.filter((v) => formData.get(`${name}__${v}`) === "on");
-  return JSON.stringify(selected);
+  return JSON.stringify(checkedValues(formData, name, allowed));
+}
+
+function parseFuel(formData: FormData): string | null {
+  return checkedValues(formData, "fuel", CAR_FUELS).join(", ") || null;
 }
 
 export async function createCar(_prev: CarFormState, formData: FormData): Promise<CarFormState> {
@@ -59,7 +66,7 @@ export async function createCar(_prev: CarFormState, formData: FormData): Promis
 
   try {
     const { thumbnail, ...rest } = result.data;
-    await prisma.car.create({ data: { ...rest, thumbnail: thumbnail ?? "", options, rentalTypes } });
+    await prisma.car.create({ data: { ...rest, fuel: parseFuel(formData), thumbnail: thumbnail ?? "", options, rentalTypes } });
   } catch {
     return { error: "저장 중 오류가 발생했습니다." };
   }
@@ -78,7 +85,7 @@ export async function updateCar(id: string, _prev: CarFormState, formData: FormD
 
   try {
     const { thumbnail, ...rest } = result.data;
-    await prisma.car.update({ where: { id }, data: { ...rest, thumbnail: thumbnail ?? undefined, options, rentalTypes } });
+    await prisma.car.update({ where: { id }, data: { ...rest, fuel: parseFuel(formData), thumbnail: thumbnail ?? undefined, options, rentalTypes } });
   } catch {
     return { error: "수정 중 오류가 발생했습니다." };
   }

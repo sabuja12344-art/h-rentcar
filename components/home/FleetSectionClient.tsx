@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Car } from "@prisma/client";
+import { CAR_FUELS, fuelsOf } from "@/lib/constants";
 import { CarTile, brandOf } from "@/components/fleet/CarTile";
 
 const ALL = "전체";
@@ -97,13 +98,12 @@ export function FleetSectionClient({ cars, initialType }: { cars: Car[]; initial
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState(false);
 
-  const { brands, kinds, fuels, types } = useMemo(() => {
+  const { brands, kinds, types } = useMemo(() => {
     const count = new Map<string, number>();
     cars.forEach((c) => count.set(brandOf(c), (count.get(brandOf(c)) ?? 0) + 1));
     return {
       brands: [...count].sort((a, b) => b[1] - a[1]),
       kinds: Object.keys(KINDS).filter((k) => cars.some((c) => KINDS[k].includes(c.category))),
-      fuels: [...new Set(cars.map((c) => c.fuel).filter((f): f is string => !!f))],
       types: RENTAL_TYPES.filter((t) => cars.some((c) => typesOf(c).includes(t))),
     };
   }, [cars]);
@@ -116,7 +116,7 @@ export function FleetSectionClient({ cars, initialType }: { cars: Car[]; initial
         (type === ALL || typesOf(c).includes(type)) &&
         (brand === ALL || brandOf(c) === brand) &&
         (kind === ALL || KINDS[kind].includes(c.category)) &&
-        (fuel === ALL || c.fuel === fuel) &&
+        (fuel === ALL || fuelsOf(c.fuel).includes(fuel)) &&
         (price === ALL || (c.monthlyPrice >= PRICES[price][0] && c.monthlyPrice <= PRICES[price][1]))
     )
     .sort(SORTS[sort]);
@@ -223,7 +223,7 @@ export function FleetSectionClient({ cars, initialType }: { cars: Car[]; initial
         <div className={`rn-filters${open ? " is-open" : ""}`}>
           <FilterRow label="월 요금" items={Object.keys(PRICES)} value={price} onChange={on(setPrice)} />
           <FilterRow label="차종" items={kinds} value={kind} onChange={on(setKind)} />
-          <FilterRow label="연료" items={fuels} value={fuel} onChange={on(setFuel)} />
+          <FilterRow label="연료" items={CAR_FUELS} value={fuel} onChange={on(setFuel)} />
         </div>
 
         <div className="rn-bar">

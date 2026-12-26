@@ -4,7 +4,7 @@ import { useActionState, useState, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import type { Car } from "@prisma/client";
 import type { CarFormState } from "@/app/actions/cars";
-import { CAR_CATEGORIES } from "@/lib/constants";
+import { CAR_CATEGORIES, CAR_FUELS, fuelsOf } from "@/lib/constants";
 import { uploadImage } from "@/lib/uploadImage";
 
 const S = {
@@ -18,7 +18,6 @@ const S = {
 };
 
 const CATEGORIES = [...CAR_CATEGORIES];
-const FUELS = ["가솔린", "디젤", "하이브리드", "전기", "LPG"];
 const LABELS = ["", "인기", "신차", "특가", "즉시출고"];
 const RENTAL_TYPES = ["일반대여", "단기렌트", "장기렌트", "월렌트"];
 const OPTIONS = ["금연", "네비", "블랙박스", "후방카메라", "하이패스", "만21세이상", "열선시트", "통풍시트", "열선핸들", "카플레이", "원격시동"];
@@ -49,6 +48,8 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
 
   const currentOptions: string[] = (() => { try { return JSON.parse(d.options ?? "[]"); } catch { return []; } })();
   const currentRentalTypes: string[] = (() => { try { return JSON.parse(d.rentalTypes ?? "[]"); } catch { return []; } })();
+
+  const currentFuels = fuelsOf(d.fuel);
 
   const [thumbnailUrl, setThumbnailUrl] = useState(d.thumbnail ?? "");
   const [uploading, setUploading] = useState(false);
@@ -106,19 +107,30 @@ export function CarForm({ action, defaultValues, submitLabel = "저장" }: { act
             <FieldError msg={fe.category} />
           </div>
           <div>
-            <label style={S.lbl}>연료</label>
-            <select name="fuel" defaultValue={d.fuel ?? ""} style={S.inp}>
-              <option value="">선택</option>
-              {FUELS.map((f) => <option key={f} value={f}>{f}</option>)}
-            </select>
-          </div>
-          <div>
             <label style={S.lbl}>인승</label>
             <input name="seats" type="number" min="1" max="45" placeholder="5" defaultValue={d.seats ?? ""} style={S.inp} />
           </div>
           <div>
             <label style={S.lbl}>연식 (관리용, 사이트에는 안 나옴)</label>
             <input name="year" type="text" placeholder="예: 2024년형" defaultValue={d.year ?? ""} style={S.inp} />
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="fuel-label" style={{ marginTop: "20px" }}>
+          <span id="fuel-label" style={S.lbl}>연료 (여러 개 선택 가능)</span>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 24px", marginTop: "8px" }}>
+            {CAR_FUELS.map((f) => (
+              <label key={f} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "14px", color: "#374151", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  name={`fuel__${f}`}
+                  value="on"
+                  defaultChecked={currentFuels.includes(f)}
+                  style={{ width: "16px", height: "16px", accentColor: "#2563eb" }}
+                />
+                {f}
+              </label>
+            ))}
           </div>
         </div>
       </div>

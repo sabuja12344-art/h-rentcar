@@ -4,6 +4,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { CarSvg } from "@/components/fleet/CarSvg";
 import { CarTile } from "@/components/fleet/CarTile";
+import { fuelsOf } from "@/lib/constants";
 import { siteConfig } from "@/config/site";
 import { NaverConvLink } from "@/components/NaverConvLink";
 import type { Metadata } from "next";
@@ -61,7 +62,7 @@ export default async function FleetDetailPage({
 
   const specs: { label: string; value: string }[] = [
     { label: "차종", value: car.category },
-    ...(car.fuel ? [{ label: "연료", value: car.fuel }] : []),
+    ...(car.fuel ? [{ label: "연료", value: fuelsOf(car.fuel).join(", ") }] : []),
     ...(car.seats ? [{ label: "인승", value: `${car.seats}인승` }] : []),
     ...(car.mileage ? [{ label: "주행거리", value: car.mileage }] : []),
     ...(car.contractTerms ? [{ label: "계약기간", value: car.contractTerms }] : []),
